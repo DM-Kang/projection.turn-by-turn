@@ -902,7 +902,7 @@ A aheadIcon(IIII)I 343
         0x35 -> :ic_keepr
     .end sparse-switch
 .end method
-A gpsBearing()F 45
+A gpsBearing()F 55
 .method private gpsBearing()F
     .registers 3
 
@@ -939,6 +939,16 @@ A gpsBearing()F 45
 
     move-result v0
 
+    # 356.25 and up is north: the cluster service would round it to step 48, and Kia's navigation only sends 0 to 47
+    const v1, 0x43b22000
+
+    cmpl-float v1, v0, v1
+
+    if-ltz v1, :gb_ok
+
+    const/4 v0, 0x0
+
+    :gb_ok
     return v0
     :try_end_gb
     .catch Ljava/lang/Throwable; {:try_start_gb .. :try_end_gb} :gb_none
